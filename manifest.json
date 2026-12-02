@@ -1,25 +1,29 @@
 {
-  "id": "/",
-  "name": "ISEP, S.A. — Servicio eléctrico",
+  "name": "ISEP",
   "short_name": "ISEP",
-  "lang": "es",
+  "description": "Instalaciones Servicios Eléctricos Profesionales",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f7fb",
-  "theme_color": "#111b35",
+  "background_color": "#101820",
+  "theme_color": "#101820",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

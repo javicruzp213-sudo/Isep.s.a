@@ -35,8 +35,20 @@ async function marcarPagado(stripe, s) {
     pagadoPor: 'Stripe',
     stripeSessionId: s.id,
     stripePaymentIntent: s.payment_intent || null,
+    pagoStripe: { estado: 'pagado', monto: s.amount_total / 100, en: now }, // aviso en el panel de administración
     actualizadoEn: now
   });
+}
+
+// Tarjeta rechazada: solo avisa a administración, no cambia el cobro.
+async function marcarRechazado(pi) {
+  const folio = pi.metadata && pi.metadata.folio;
+  if (!folio || pi.currency !== 'mxn') return;
+  const ref = db().collection('solicitudes').doc(folio);
+  const snap = await ref.get();
+  if (!snap.exists || snap.data().pagado) return;
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  await ref.update({ pagoStripe: { estado: 'rechazado', monto: pi.amount / 100, en: now }, actualizadoEn: now });
 }
 
 module.exports = async (req, res) => {
@@ -53,6 +65,8 @@ module.exports = async (req, res) => {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const s = event.data.object;
       if (s.payment_status === 'paid') await marcarPagado(stripe, s);
+    } else if (event.type === 'payment_intent.payment_failed') {
+      await marcarRechazado(event.data.object);
     }
     return res.status(200).json({ received: true });
   } catch (e) {

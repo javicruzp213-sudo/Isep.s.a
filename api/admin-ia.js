@@ -118,7 +118,9 @@ async function gemini(prompt) {
 
 module.exports = async (req, res) => {
   const origin = req.headers.origin;
-  if (origin && ORIGENES_PERMITIDOS.includes(origin)) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin'); }
+  // La seguridad aquí es el token de sesión + ser administrador (no cookies), así que también se acepta cualquier panel en netlify.app.
+  const origenOk = origin && (ORIGENES_PERMITIDOS.includes(origin) || /^https:\/\/[a-z0-9-]+\.netlify\.app$/i.test(origin));
+  if (origenOk) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();

@@ -14,6 +14,8 @@ if (!admin.apps.length) {
   admin.initializeApp({ credential: admin.credential.cert(cuenta) });
 }
 const db = admin.firestore();
+let PROYECTO = '';
+try { PROYECTO = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT).project_id || ''; } catch (e) { /* sin dato */ }
 
 const MODELO = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const TZ = 'America/Mexico_City';
@@ -152,6 +154,10 @@ module.exports = async (req, res) => {
     let prompt;
     if (accion === 'resumen' || accion === 'preguntar') {
       const L = await cargarSolicitudes(), est = estadisticas(L);
+      if (!L.length) {
+        // Diagnóstico claro: casi siempre es que FIREBASE_SERVICE_ACCOUNT en Vercel es de otro proyecto de Firebase.
+        return res.status(200).json({ ok: true, texto: `No encontré solicitudes en la base de datos a la que está conectada la IA (proyecto: ${PROYECTO || 'desconocido'}).\nTu panel usa el proyecto isep-e7efe. Si no coincide, revisa la variable FIREBASE_SERVICE_ACCOUNT en Vercel y vuelve a desplegar.` });
+      }
       const pregunta = accion === 'resumen'
         ? 'Dame el panorama de hoy para administración: qué atender primero (urgentes, sin asignar, atrasadas, pagos/atención) y un cierre de una línea.'
         : corto(body.pregunta, 500);

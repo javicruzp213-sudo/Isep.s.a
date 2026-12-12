@@ -2461,6 +2461,24 @@ img,svg,video{max-width:100%}
 .dz-orden{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:#eef3ff;color:#1e3a8a;font-size:13.5px;line-height:1.4}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Electrician","name":"ISEP, S.A.","description":"Electricistas profesionales a domicilio: solicita tu servicio, cotiza sin compromiso y rastrea a tu técnico en vivo.","telephone":"+52 999 194 4560","url":"https://isep-s-a.vercel.app/","areaServed":"MX","priceRange":"$$"}</script>
+<style id="isep-solo-css">
+.ds-solo h2{margin:2px 0 4px;font:800 22px/1.2 'Manrope',sans-serif;color:#10181a}
+.ds-solo .sub{margin:0 0 14px;color:#5b6663;font-size:14px;line-height:1.45}
+.ds-lbl{display:block;margin:0 0 6px;font-weight:700;font-size:14px}
+#descSolo{width:100%;min-height:150px;padding:14px;border-radius:16px;border:1.5px solid #d5dbd8;font:500 16px/1.45 'DM Sans',system-ui,sans-serif;resize:vertical;background:#fff;color:#10181a;box-sizing:border-box}
+#descSolo:focus{outline:3px solid rgba(37,99,235,.35);border-color:#2563eb}
+.ds-meta{display:flex;justify-content:flex-end;margin-top:4px;font-size:12px;color:#5b6663}
+#f-descsolo.invalid #descSolo{border-color:#d92d20}
+#f-descsolo.invalid .err{display:block}
+.ds-urg{margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:#fff1f0;border:1px solid #f3b8b2;color:#7a1710;font-size:14px;line-height:1.45}
+.ds-urg[hidden]{display:none}
+body.modo-cot .ds-solo{display:none}
+body:not(.modo-cot) section.step[data-step="1"] .dz-card,
+body:not(.modo-cot) section.step[data-step="1"] > details.dz-acc,
+body:not(.modo-cot) section.step[data-step="1"] > .dz-risk,
+body:not(.modo-cot) section.step[data-step="1"] #cotBox,
+body:not(.modo-cot) section.step[data-step="1"] #cotSolo{display:none!important}
+</style>
 </head>
 <body>
 
@@ -2611,6 +2629,17 @@ ticket:"UklGRtJWAABXRUJQVlA4WAoAAAAQAAAAjwEAjwEAQUxQSCwbAAAR8EZs27a32rYtq83BcTiE
   <div class="card" id="formCard">
     <section class="step visible" data-step="1">
       <div class="cot-note" id="cotModoNota"><span aria-hidden="true">💡</span><span><b>Modo cotización.</b> Elige tus servicios y mira el estimado. No necesitas enviar una solicitud.</span></div>
+      <div class="ds-solo" id="dsSolo">
+        <h2>Cuéntanos qué pasa</h2>
+        <p class="sub">Descríbelo con tus palabras. Nuestro equipo te llama para confirmar los detalles.</p>
+        <div class="field" id="f-descsolo">
+          <label for="descSolo" class="ds-lbl">¿Cuál es el problema?</label>
+          <textarea id="descSolo" maxlength="500" rows="6" placeholder="Ej. Se botan las pastillas cada vez que prendo el minisplit. Pasa desde ayer en la recámara." autocomplete="off"></textarea>
+          <div class="ds-meta"><span id="dsCnt">0/500</span></div>
+          <div class="err">Cuéntanos un poco más (mínimo 10 letras).</div>
+        </div>
+        <div class="ds-urg" id="dsUrg" role="alert" hidden><b>⚠️ Parece una emergencia.</b> Si hay fuego, humo o alguien recibió una descarga, llama al <b>911</b>. Marcamos tu solicitud como <b>urgente</b>.</div>
+      </div>
       <div class="dz-card">
         <p class="dz-orden"><b>Sigue el orden A → E.</b> Solo <b>A</b> y <b>B</b> son obligatorias; C, D y E son opcionales.</p>
         <div class="dz-head"><span class="dz-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div><h2>A. ¿Qué tipo de trabajo es?</h2><p class="sub">Elige solo uno.</p></div></div>
@@ -5148,7 +5177,7 @@ function resetFormulario(){
   $('screen-success').classList.remove('visible');
   $('formCard').style.display=''; $('breakerRow').style.display='';
   state.servicios.clear(); if(window.pintarServicios) pintarServicios();
-  ['detalleServicio','servicioOtro','direccion','fecha','rfc'].forEach(function(id){ var e=$(id); if(e) e.value=''; });
+  ['detalleServicio','servicioOtro','descSolo','direccion','fecha','rfc'].forEach(function(id){ var e=$(id); if(e) e.value=''; });
   var h=$('hora'); if(h) h.value='';
   state.fotos=[]; if(typeof pintarFotos==='function') pintarFotos();
   state.geo=null; var chip=$('geoChip'); if(chip) chip.classList.remove('show');
@@ -8093,6 +8122,32 @@ body.app-bajando .fab-stack{transform:translateX(130%);opacity:0;pointer-events:
   /* ---- Accesos directos del icono (manifest.json) ---- */
   var ir=new URLSearchParams(location.search).get('ir');
   if(ir==='nueva') nuevaSolicitud(); else if(ir==='folios') irVista('track');
+})();
+</script>
+<script id="isep-solo-js">
+(function(){
+  function $(i){return document.getElementById(i)}
+  var URG=/chispa|humo|quemad|cortocircuit|corto circuito|\bcorto\b|descarga|me dio toque|toque el|toques|calient|fuego|incendi|explot|se quem|cable.*(derret|fundi)/i;
+  var auto=false;
+  function sync(){
+    var t=($('descSolo').value||'').trim();
+    $('dsCnt').textContent=($('descSolo').value||'').length+'/500';
+    $('detalleServicio').value=t.slice(0,500);
+    $('servicioOtro').value=t.replace(/\s+/g,' ').slice(0,120);
+    state.servicios.clear(); state.servicios.add('otro'); state.categoria='electrico';
+    var u=$('urgente'), es=URG.test(t);
+    $('dsUrg').hidden=!es;
+    if(u){ if(es&&!u.checked){u.checked=true;auto=true;u.dispatchEvent(new Event('change',{bubbles:true}))}
+           else if(!es&&auto&&u.checked){u.checked=false;auto=false;u.dispatchEvent(new Event('change',{bubbles:true}))} }
+  }
+  $('descSolo').addEventListener('input',function(){ $('f-descsolo').classList.remove('invalid'); sync(); });
+  var orig=window.validateStep2;
+  window.validateStep2=function(){
+    if(document.body.classList.contains('modo-cot')) return orig.apply(this,arguments);
+    var t=($('descSolo').value||'').trim();
+    if(t.length<10){ $('f-descsolo').classList.add('invalid'); $('descSolo').focus(); return; }
+    sync(); goStep(2);
+  };
 })();
 </script>
 </body>
